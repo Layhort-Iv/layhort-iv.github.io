@@ -1,0 +1,145 @@
+import { siteConfig } from './config.js';
+
+const header = document.querySelector('[data-site-header]');
+const footer = document.querySelector('[data-site-footer]');
+const currentPath = window.location.pathname;
+const isCaseStudy = currentPath.includes('/case-studies/');
+const base = isCaseStudy ? '../' : './';
+
+function resolveAssetUrl(value) {
+  if (!value) return '';
+  if (/^(?:[a-z]+:)?\/\//i.test(value) || value.startsWith('/')) return value;
+  return `${base}${value.replace(/^\.\//, '')}`;
+}
+
+const navItems = [
+  { href: 'about.html', label: 'Profile' },
+  { href: 'work.html', label: 'Selected work' },
+  { href: 'approach.html', label: 'Quality approach' },
+  { href: 'services.html', label: 'QA services' }
+];
+
+function activeFor(href) {
+  const file = currentPath.split('/').pop() || 'index.html';
+  if (href === 'work.html' && (file === 'work.html' || isCaseStudy)) return 'aria-current="page"';
+  return file === href ? 'aria-current="page"' : '';
+}
+
+if (header) {
+  header.innerHTML = `
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="site-header__inner wrap">
+      <a class="wordmark" href="${base}index.html" aria-label="${siteConfig.name}, home">
+        <span class="wordmark__mark">IL<span>.</span></span>
+        <span class="wordmark__name">${siteConfig.name}</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">
+        <span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"></span>
+      </button>
+      <nav class="primary-nav" id="primary-navigation" aria-label="Main navigation">
+        ${navItems.map(item => `<a href="${base}${item.href}" ${activeFor(item.href)}>${item.label}</a>`).join('')}
+        <a class="nav-contact" href="${base}contact.html">Get in touch <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>`;
+}
+
+if (footer) {
+  const socials = [
+    siteConfig.linkedin ? `<a href="${siteConfig.linkedin}" target="_blank" rel="noreferrer">LinkedIn ↗</a>` : '',
+    siteConfig.github ? `<a href="${siteConfig.github}" target="_blank" rel="noreferrer">GitHub ↗</a>` : '',
+    siteConfig.email ? `<a href="mailto:${siteConfig.email}">Email ↗</a>` : ''
+  ].filter(Boolean).join('');
+
+  footer.innerHTML = `
+    <div class="footer-main wrap">
+      <div>
+        <p class="eyebrow">A considered approach to software quality</p>
+        <p class="footer-statement">Make quality visible.<br><span>Make decisions with evidence.</span></p>
+      </div>
+      <div class="footer-links">
+        <p class="eyebrow">Explore</p>
+        <a href="${base}work.html">Selected work</a>
+        <a href="${base}approach.html">Quality approach</a>
+        <a href="${base}services.html">QA services</a>
+        <a href="${base}contact.html">Contact</a>
+      </div>
+      <div class="footer-links">
+        <p class="eyebrow">Elsewhere</p>
+        ${socials || '<span class="muted-note">Professional links can be added before publishing.</span>'}
+        ${siteConfig.resume ? `<a href="${resolveAssetUrl(siteConfig.resume)}" target="_blank" rel="noreferrer">Resume ↗</a>` : ''}
+      </div>
+    </div>
+    <div class="footer-bottom wrap">
+      <span>© <span data-year></span> ${siteConfig.name}</span>
+      <span>${siteConfig.location}</span>
+      <a href="#">Back to top ↑</a>
+    </div>`;
+}
+
+document.querySelectorAll('[data-year]').forEach(node => node.textContent = new Date().getFullYear());
+document.querySelectorAll('[data-name]').forEach(node => node.textContent = siteConfig.name);
+document.querySelectorAll('[data-role]').forEach(node => node.textContent = siteConfig.role);
+
+const menuButton = document.querySelector('.menu-toggle');
+const navigation = document.querySelector('.primary-nav');
+if (menuButton && navigation) {
+  menuButton.addEventListener('click', () => {
+    const expanded = menuButton.getAttribute('aria-expanded') === 'true';
+    menuButton.setAttribute('aria-expanded', String(!expanded));
+    navigation.classList.toggle('is-open', !expanded);
+  });
+  navigation.addEventListener('click', event => {
+    if (event.target.closest('a')) {
+      menuButton.setAttribute('aria-expanded', 'false');
+      navigation.classList.remove('is-open');
+    }
+  });
+}
+
+const emailLinks = document.querySelectorAll('[data-email-link]');
+emailLinks.forEach(link => {
+  if (siteConfig.email) {
+    link.href = `mailto:${siteConfig.email}`;
+    link.textContent = siteConfig.email;
+    link.hidden = false;
+  } else {
+    link.hidden = true;
+  }
+});
+
+const socialLinks = document.querySelectorAll('[data-social="linkedin"], [data-social="github"]');
+socialLinks.forEach(link => {
+  const key = link.dataset.social;
+  const value = siteConfig[key];
+  if (value) {
+    link.href = value;
+    link.hidden = false;
+  } else {
+    link.hidden = true;
+  }
+});
+
+const resumeLinks = document.querySelectorAll('[data-resume-link]');
+resumeLinks.forEach(link => {
+  if (siteConfig.resume) {
+    link.href = resolveAssetUrl(siteConfig.resume);
+    link.hidden = false;
+  } else {
+    link.hidden = true;
+  }
+});
+
+const copyButtons = document.querySelectorAll('[data-copy-email]');
+copyButtons.forEach(button => {
+  button.addEventListener('click', async () => {
+    if (!siteConfig.email || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(siteConfig.email);
+      const original = button.textContent;
+      button.textContent = 'Email copied';
+      window.setTimeout(() => button.textContent = original, 1800);
+    } catch {
+      button.textContent = 'Copy unavailable';
+    }
+  });
+});

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f4f1e9">
+  <meta name="description" content="How Iv Layhort approaches software quality through product understanding, risk-based testing, evidence and release assessment.">
+  <title>Quality Approach — Iv Layhort</title><link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/css/styles.css"><script type="module" src="assets/js/main.js"></script>
+</head>
+<body>
+  <header class="site-header" data-site-header></header>
+  <main id="main">
+    <section class="page-intro"><div class="wrap page-intro__grid">
+      <div><p class="eyebrow">Quality approach / 03</p><h1>Manage risk.<br>Make quality visible.</h1><p class="lead">A practical approach to quality ownership: understand the product, focus testing where failure matters, and communicate decisions with evidence.</p></div>
+      <aside class="intro-aside">QUALITY IS SHARED<br>TESTING PROVIDES EVIDENCE<br>DECISIONS NEED CONTEXT</aside>
+    </div></section>
+    <section class="section"><div class="wrap">
+      <div class="section-heading"><div><p class="eyebrow">01 / Operating principles</p><h2>How I think about quality.</h2></div><p>Quality is not something that can be added at the end by running a test suite. It is shaped by requirements, design choices, implementation, verification and how the team responds to evidence.</p></div>
+      <div class="principle-list">
+        <article class="principle"><span class="principle__number">01</span><h3>Start with the user and the business</h3><p>Understand who uses the feature, what outcome they expect and what harm a failure could cause. This creates context for test priorities.</p></article>
+        <article class="principle"><span class="principle__number">02</span><h3>Prioritize by risk</h3><p>Spend more verification effort on high-impact workflows, sensitive data, financial or permission-related behavior, and areas changed by the release.</p></article>
+        <article class="principle"><span class="principle__number">03</span><h3>Use the right test method</h3><p>Automation is valuable for repeatable checks. Exploratory testing helps investigate uncertain behavior. Neither replaces a clear understanding of expected behavior.</p></article>
+        <article class="principle"><span class="principle__number">04</span><h3>Make defects actionable</h3><p>Describe what happened, what should have happened, how to reproduce it, who is affected and why it matters. Separate severity from urgency.</p></article>
+        <article class="principle"><span class="principle__number">05</span><h3>Communicate release risk</h3><p>Summarize what was tested, what failed, what remains unknown, what mitigations exist and what decision is recommended.</p></article>
+        <article class="principle"><span class="principle__number">06</span><h3>Improve the system, not just the test count</h3><p>Look for recurring defect patterns, fragile test data, unclear requirements, slow feedback and gaps in team collaboration.</p></article>
+      </div>
+    </div></section>
+
+    <section class="section section--line"><div class="wrap">
+      <div class="section-heading"><div><p class="eyebrow">02 / A repeatable workflow</p><h2>From a change request to a quality view.</h2></div><p>The workflow can be scaled to the size and risk of the change. A small fix may need a short targeted check; a high-risk workflow needs broader planning and stronger evidence.</p></div>
+      <div class="process-line">
+        <div class="process-step"><span>01 / DISCOVER</span><h3>Understand the change</h3><p>Review requirements, acceptance criteria, dependencies and affected users.</p></div>
+        <div class="process-step"><span>02 / ASSESS</span><h3>Identify the risk</h3><p>Consider impact, likelihood, exposure, reversibility and existing controls.</p></div>
+        <div class="process-step"><span>03 / VERIFY</span><h3>Collect evidence</h3><p>Choose manual, exploratory, API, UI, integration or regression checks.</p></div>
+        <div class="process-step"><span>04 / DECIDE</span><h3>Communicate readiness</h3><p>Explain test results, open risks, mitigations and the release recommendation.</p></div>
+      </div>
+    </div></section>
+
+    <section class="section"><div class="wrap content-grid">
+      <aside class="content-aside"><div class="content-aside__inner"><p class="eyebrow">03 / Quality evidence</p><a href="#risk">Risk assessment</a><a href="#defects">Defect communication</a><a href="#release">Release readiness</a></div></aside>
+      <div class="content-main">
+        <section id="risk"><p class="eyebrow">01 / Risk assessment</p><h2>Prioritize what could hurt the product or its users.</h2><p>A simple starting point is to assess each risk by impact and likelihood. The rating should be supported by context, not treated as a precise mathematical truth.</p>
+          <div class="data-points"><div class="data-point"><strong>Impact</strong><span>What is the consequence if this behavior fails?</span></div><div class="data-point"><strong>Likelihood</strong><span>How likely is the failure under expected conditions?</span></div></div>
+          <p>Other factors can change priority: number of users affected, exposure, detectability, regulatory or financial consequence, available workaround and ease of rollback.</p>
+        </section>
+        <section id="defects"><p class="eyebrow">02 / Defect communication</p><h2>A defect report should help someone act.</h2><p>A useful report includes a concise title, environment, preconditions, reproducible steps, expected result, actual result, evidence, affected scope and an explanation of user or business impact.</p><p>Severity describes the impact of the defect. Priority describes how urgently the team should address it. They are related, but they are not interchangeable.</p>
+        </section>
+        <section id="release"><p class="eyebrow">03 / Release readiness</p><h2>Recommend a decision, not just a test count.</h2><p>A release view should make clear what is known and what remains uncertain. A QA recommendation supports the decision-maker; it does not remove shared responsibility for the release.</p>
+          <div class="principle-list">
+            <article class="principle"><span class="principle__number">A</span><h3>Testing completed</h3><p>Scope, environments, builds and key workflows verified.</p></article>
+            <article class="principle"><span class="principle__number">B</span><h3>Open defects</h3><p>Severity, business impact, affected users and workarounds.</p></article>
+            <article class="principle"><span class="principle__number">C</span><h3>Residual risk</h3><p>Untested areas, dependencies, known limitations and uncertainty.</p></article>
+            <article class="principle"><span class="principle__number">D</span><h3>Recommendation</h3><p>Release, release with explicit conditions, or hold for further action — with reasons.</p></article>
+          </div>
+        </section>
+      </div>
+    </div></section>
+  </main>
+  <footer class="site-footer" data-site-footer></footer>
+</body>
+</html>
