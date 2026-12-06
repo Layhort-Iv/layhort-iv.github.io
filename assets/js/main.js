@@ -19,8 +19,13 @@ const navItems = [
   { href: 'services.html', label: 'QA services' }
 ];
 
+function currentFile() {
+  const raw = currentPath.split('/').pop() || 'index.html';
+  return raw.endsWith('.html') ? raw : `${raw}.html`;
+}
+
 function activeFor(href) {
-  const file = currentPath.split('/').pop() || 'index.html';
+  const file = currentFile();
   if (href === 'work.html' && (file === 'work.html' || isCaseStudy)) return 'aria-current="page"';
   return file === href ? 'aria-current="page"' : '';
 }
@@ -29,7 +34,7 @@ if (header) {
   header.innerHTML = `
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="site-header__inner wrap">
-      <a class="wordmark" href="${base}index.html" aria-label="${siteConfig.name}, home">
+      <a class="wordmark" href="${base}index.html" aria-label="${siteConfig.name}, home" ${activeFor('index.html')}>
         <span class="wordmark__mark">IL<span>.</span></span>
         <span class="wordmark__name">${siteConfig.name}</span>
       </a>
@@ -38,16 +43,17 @@ if (header) {
       </button>
       <nav class="primary-nav" id="primary-navigation" aria-label="Main navigation">
         ${navItems.map(item => `<a href="${base}${item.href}" ${activeFor(item.href)}>${item.label}</a>`).join('')}
-        <a class="nav-contact" href="${base}contact.html">Get in touch <span aria-hidden="true">↗</span></a>
+        <a class="nav-contact" href="${base}contact.html" ${activeFor('contact.html')}>Get in touch <span aria-hidden="true">↗</span></a>
       </nav>
     </div>`;
 }
 
 if (footer) {
+  const externalArrow = '<span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span>';
   const socials = [
-    siteConfig.linkedin ? `<a href="${siteConfig.linkedin}" target="_blank" rel="noreferrer">LinkedIn ↗</a>` : '',
-    siteConfig.github ? `<a href="${siteConfig.github}" target="_blank" rel="noreferrer">GitHub ↗</a>` : '',
-    siteConfig.email ? `<a href="mailto:${siteConfig.email}">Email ↗</a>` : ''
+    siteConfig.linkedin ? `<a href="${siteConfig.linkedin}" target="_blank" rel="noopener noreferrer">LinkedIn ${externalArrow}</a>` : '',
+    siteConfig.github ? `<a href="${siteConfig.github}" target="_blank" rel="noopener noreferrer">GitHub ${externalArrow}</a>` : '',
+    siteConfig.email ? `<a href="mailto:${siteConfig.email}">Email <span aria-hidden="true">↗</span></a>` : ''
   ].filter(Boolean).join('');
 
   footer.innerHTML = `
@@ -66,13 +72,13 @@ if (footer) {
       <div class="footer-links">
         <p class="eyebrow">Elsewhere</p>
         ${socials || '<span class="muted-note">Professional links can be added before publishing.</span>'}
-        ${siteConfig.resume ? `<a href="${resolveAssetUrl(siteConfig.resume)}" target="_blank" rel="noreferrer">Resume ↗</a>` : ''}
+        ${siteConfig.resume ? `<a href="${resolveAssetUrl(siteConfig.resume)}" target="_blank" rel="noopener noreferrer">Resume ${externalArrow}</a>` : ''}
       </div>
     </div>
     <div class="footer-bottom wrap">
       <span>© <span data-year></span> ${siteConfig.name}</span>
       <span>${siteConfig.location}</span>
-      <a href="#">Back to top ↑</a>
+      <a href="#">Back to top <span aria-hidden="true">↑</span></a>
     </div>`;
 }
 
@@ -83,15 +89,32 @@ document.querySelectorAll('[data-role]').forEach(node => node.textContent = site
 const menuButton = document.querySelector('.menu-toggle');
 const navigation = document.querySelector('.primary-nav');
 if (menuButton && navigation) {
+  const closeMenu = ({ restoreFocus = false } = {}) => {
+    menuButton.setAttribute('aria-expanded', 'false');
+    navigation.classList.remove('is-open');
+    if (restoreFocus) menuButton.focus();
+  };
   menuButton.addEventListener('click', () => {
     const expanded = menuButton.getAttribute('aria-expanded') === 'true';
     menuButton.setAttribute('aria-expanded', String(!expanded));
     navigation.classList.toggle('is-open', !expanded);
   });
   navigation.addEventListener('click', event => {
-    if (event.target.closest('a')) {
-      menuButton.setAttribute('aria-expanded', 'false');
-      navigation.classList.remove('is-open');
+    if (event.target.closest('a')) closeMenu();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && navigation.classList.contains('is-open')) {
+      closeMenu({ restoreFocus: true });
+    }
+  });
+  document.addEventListener('click', event => {
+    if (navigation.classList.contains('is-open') && header && !header.contains(event.target)) {
+      closeMenu();
+    }
+  });
+  window.addEventListener('resize', () => {
+    if (navigation.classList.contains('is-open') && window.innerWidth > 680) {
+      closeMenu();
     }
   });
 }
