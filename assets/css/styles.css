@@ -58,10 +58,12 @@ img, svg { max-width: 100%; }
   backdrop-filter: blur(14px);
 }
 .site-header__inner { min-height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
-.wordmark { display: inline-flex; align-items: center; gap: 12px; min-width: max-content; }
+.wordmark { display: inline-flex; align-items: center; gap: 12px; min-width: max-content; padding-block: 3px; border-bottom: 1px solid transparent; transition: color .2s ease, border-color .2s ease; }
+.wordmark[aria-current="page"] { border-bottom-color: var(--rust); }
 .wordmark__mark { font-family: var(--display); font-size: 25px; font-weight: 800; letter-spacing: -.11em; }
 .wordmark__mark span { color: var(--rust); }
-.wordmark__name { padding-left: 12px; border-left: 1px solid var(--line); font-size: 13px; font-weight: 600; letter-spacing: .015em; }
+.wordmark__name { padding-left: 12px; border-left: 1px solid var(--line); font-size: 13px; font-weight: 600; letter-spacing: .015em; transition: color .2s ease, border-color .2s ease; }
+.wordmark[aria-current="page"] .wordmark__name { color: var(--rust-dark); border-left-color: var(--rust); }
 .primary-nav { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 34px); }
 .primary-nav a { color: var(--ink-soft); font-size: 12px; font-weight: 600; letter-spacing: .015em; transition: color .2s ease; }
 .primary-nav a:hover, .primary-nav a[aria-current="page"] { color: var(--rust-dark); }
