@@ -5,18 +5,29 @@ const header = hasDOM ? document.querySelector('[data-site-header]') : null;
 const footer = hasDOM ? document.querySelector('[data-site-footer]') : null;
 const currentPath = hasDOM ? window.location.pathname : '/';
 
+// Supported canonical routes are static root-level .html pages (plus /) and
+// case-studies/*.html. Path helpers below defensively normalize query strings,
+// hashes, and trailing slashes for active-state matching without assuming the
+// static host serves trailing-slash clean URLs.
 export function isCaseStudyPath(pathname = currentPath) {
   const clean = (pathname || '/').split(/[?#]/)[0].replace(/\/+$/, '');
   return /(?:^|\/)case-studies(?:\/|$)/.test(clean);
 }
 
-const isCaseStudy = isCaseStudyPath(currentPath);
-const base = isCaseStudy ? '../' : './';
+export function getBasePath(pathname = currentPath) {
+  return isCaseStudyPath(pathname) ? '../' : './';
+}
 
-function resolveAssetUrl(value) {
+export function resolveNavUrl(href, pathname = currentPath) {
+  if (!href) return '';
+  if (/^(?:[a-z]+:)?\/\//i.test(href) || href.startsWith('/')) return href;
+  return `${getBasePath(pathname)}${href.replace(/^\.\//, '')}`;
+}
+
+export function resolveAssetUrl(value, pathname = currentPath) {
   if (!value) return '';
   if (/^(?:[a-z]+:)?\/\//i.test(value) || value.startsWith('/')) return value;
-  return `${base}${value.replace(/^\.\//, '')}`;
+  return `${getBasePath(pathname)}${value.replace(/^\.\//, '')}`;
 }
 
 const navItems = [
@@ -35,16 +46,17 @@ export function currentFile(pathname = currentPath) {
 }
 
 export function activeFor(href, pathname = currentPath) {
-  const file = currentFile(pathname);
-  if (href === 'work.html' && (file === 'work.html' || isCaseStudyPath(pathname))) return 'aria-current="page"';
-  return file === href ? 'aria-current="page"' : '';
+  if (isCaseStudyPath(pathname)) {
+    return href === 'work.html' ? 'aria-current="page"' : '';
+  }
+  return currentFile(pathname) === href ? 'aria-current="page"' : '';
 }
 
 if (header) {
   header.innerHTML = `
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="site-header__inner wrap">
-      <a class="wordmark" href="${base}index.html" aria-label="${siteConfig.name}, home" ${activeFor('index.html')}>
+      <a class="wordmark" href="${resolveNavUrl('index.html')}" aria-label="${siteConfig.name}, home" ${activeFor('index.html')}>
         <span class="wordmark__mark">IL<span>.</span></span>
         <span class="wordmark__name">${siteConfig.name}</span>
       </a>
@@ -52,8 +64,8 @@ if (header) {
         <span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"></span>
       </button>
       <nav class="primary-nav" id="primary-navigation" aria-label="Main navigation">
-        ${navItems.map(item => `<a href="${base}${item.href}" ${activeFor(item.href)}>${item.label}</a>`).join('')}
-        <a class="nav-contact" href="${base}contact.html" ${activeFor('contact.html')}>Get in touch <span aria-hidden="true">↗</span></a>
+        ${navItems.map(item => `<a href="${resolveNavUrl(item.href)}" ${activeFor(item.href)}>${item.label}</a>`).join('')}
+        <a class="nav-contact" href="${resolveNavUrl('contact.html')}" ${activeFor('contact.html')}>Get in touch <span aria-hidden="true">↗</span></a>
       </nav>
     </div>`;
 }
@@ -74,10 +86,10 @@ if (footer) {
       </div>
       <div class="footer-links">
         <p class="eyebrow">Explore</p>
-        <a href="${base}work.html">Selected work</a>
-        <a href="${base}approach.html">Quality approach</a>
-        <a href="${base}services.html">QA services</a>
-        <a href="${base}contact.html">Contact</a>
+        <a href="${resolveNavUrl('work.html')}">Selected work</a>
+        <a href="${resolveNavUrl('approach.html')}">Quality approach</a>
+        <a href="${resolveNavUrl('services.html')}">QA services</a>
+        <a href="${resolveNavUrl('contact.html')}">Contact</a>
       </div>
       <div class="footer-links">
         <p class="eyebrow">Elsewhere</p>
