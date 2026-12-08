@@ -16,8 +16,8 @@ const mime = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
-  '.ico': 'image/x-icon',
   '.pdf': 'application/pdf',
+  '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8'
 };
 

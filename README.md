@@ -1,11 +1,11 @@
 # Iv Layhort — Senior QA Engineer Portfolio
 
-A warm editorial, multi-page portfolio for two audiences:
+Updated 8 December 2026 to align the portfolio website and downloadable resume with the latest finalized resume.
 
-- **Hiring teams:** professional profile, technical capabilities, experience and case studies.
-- **Potential QA clients:** service scope, engagement process and practical quality approach.
+## Audience
 
-The site is intentionally restrained: typography, whitespace, structured evidence and a small number of technical details. It does not use stock photos, decorative gradients, fake testimonials, fabricated client logos or animated counters.
+- **Hiring teams:** professional profile, career progression, technical strengths and evidence-based case studies.
+- **Product teams:** part-time and project-based QA support focused on web applications, APIs, automation and practical quality improvement.
 
 ## Run locally
 
@@ -15,90 +15,36 @@ Requirements: Node.js 18 or newer. There are no runtime dependencies.
 npm run dev
 ```
 
-Open [http://localhost:4173](http://localhost:4173).
-
-Stop the server with `Ctrl+C`.
-
-You can also use any static file server. For example:
-
-```bash
-python3 -m http.server 4173
-```
+Open <http://localhost:4173> and stop the server with `Ctrl+C`.
 
 ## Site map
 
-- `index.html` — introduction and audience routes
-- `about.html` — profile, experience, skills and education
+- `index.html` — introduction, evidence metrics and routes for hiring teams and product teams
+- `about.html` — professional profile, role progression, technical capabilities and education
 - `work.html` — filterable case-study index
-- `case-studies/api-automation.html` — API automation case study
-- `case-studies/ui-regression.html` — UI regression case study
-- `case-studies/platform-quality.html` — low-code platform quality case study
+- `case-studies/api-automation.html` — 731 API scenarios across 300 endpoints, additional Senior-level items and endpoint onboarding improvement
+- `case-studies/ui-regression.html` — 234-scenario suite, 14h to at most 2h parallel execution and MagicPod migration
+- `case-studies/platform-quality.html` — platform-level QA for a low-code product
+- `case-studies/quality-collaboration.html` — developer test reviews, defect feedback and mentoring 7 manual QA engineers
 - `approach.html` — quality principles, risk assessment and release readiness
 - `services.html` — part-time and project-based QA support
-- `contact.html` — configurable contact details
+- `contact.html` — professional contact details and resume link
+- `resume/` — latest finalized resume PDF
+- `sample-deliverables/` — reusable QA templates
 
-## Personalise before publishing
+## Personal profile configuration
 
-Edit `assets/js/config.js`:
+Edit `assets/js/config.js` to update email, LinkedIn, GitHub or the resume filename. Keep the resume path relative to the site root so the link works from root pages and case-study pages.
 
-```js
-export const siteConfig = {
-  name: 'Iv Layhort',
-  role: 'Senior QA Engineer',
-  email: 'your-professional-email@example.com',
-  linkedin: 'https://www.linkedin.com/in/your-profile/',
-  github: 'https://github.com/your-account',
-  resume: './assets/Iv-Layhort-Resume.pdf',
-  location: 'Phnom Penh, Cambodia'
-};
-```
+## Accuracy notes
 
-Use your real URLs and email. Empty fields are hidden automatically. Put your approved resume PDF in `assets/` and set its path in `resume`.
-
-## Before publishing
-
-1. Confirm all employment dates, job titles and education details against your current resume.
-2. Confirm the API and UI metrics are accurate and that you are allowed to share them.
-3. Confirm whether your current employer permits the generalized platform case study.
-4. Add your email, LinkedIn, GitHub and approved resume file.
-5. Replace any wording that does not match the exact scope of your work.
-6. Check the site on a phone and a desktop browser.
-7. Deploy only to a host approved for your personal data and resume.
-
-## Accuracy and confidentiality
-
-- The low-code platform case study is deliberately anonymized and describes platform-level testing, not customer-built applications.
-- The API and UI metrics are based on information provided for this portfolio. Verify them before publication.
-- No banking case study, client engagement, certification, testimonial, production defect reduction or commercial outcome is claimed.
-- Keep employer source code, customer data, internal URLs, credentials, screenshots and architecture details out of the public repository.
-- The site does not contain a backend contact form. Add only contact channels you are comfortable publishing.
+- The 731 API automation scenarios were developed and maintained during the Mid-level QA Engineer period; approximately 20 additional automation items were implemented after promotion to Senior QA Engineer.
+- The UI regression suite contains 234 scenarios: 14 created and 220 existing scenarios improved. The full sequential execution was approximately 14 hours; after optimization and parallel execution it takes no more than 2 hours.
+- The mobile QA engagement in July–August 2021 was concurrent with the QA Intern period and is presented separately.
+- The low-code case study describes platform-level testing only, not customer-customized applications.
+- The portfolio does not claim banking project delivery, client testimonials, certifications, production defect reduction or commercial outcomes not supported by evidence.
+- Work-related metrics and generalized case-study details should be published only if employer confidentiality obligations allow it.
 
 ## Technology
 
-- HTML pages for straightforward navigation and readable content.
-- CSS for layout, typography, responsive behavior and reduced-motion support.
-- Small vanilla JavaScript modules for navigation, site configuration and work filters.
-- Node's built-in HTTP server for local development; no build step or package installation is required.
-
-## Project structure
-
-```text
-iv-layhort-qa-portfolio/
-├── assets/
-│   ├── css/styles.css
-│   ├── images/favicon.svg
-│   └── js/
-│       ├── config.js
-│       ├── main.js
-│       └── work-filter.js
-├── case-studies/
-├── sample-deliverables/
-├── about.html
-├── approach.html
-├── contact.html
-├── index.html
-├── services.html
-├── work.html
-├── package.json
-└── server.mjs
-```
+HTML, CSS, vanilla JavaScript modules and Node's built-in HTTP server. No package installation or build step is required.

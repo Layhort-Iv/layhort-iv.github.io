@@ -2,34 +2,56 @@ import { siteConfig } from './config.js';
 
 const header = document.querySelector('[data-site-header]');
 const footer = document.querySelector('[data-site-footer]');
-const currentPath = window.location.pathname;
-const isCaseStudy = currentPath.includes('/case-studies/');
-const base = isCaseStudy ? '../' : './';
 
-function resolveAssetUrl(value) {
-  if (!value) return '';
-  if (/^(?:[a-z]+:)?\/\//i.test(value) || value.startsWith('/')) return value;
-  return `${base}${value.replace(/^\.\//, '')}`;
+function cleanPath(pathname) {
+  const withoutQuery = String(pathname || '/').split(/[?#]/, 1)[0];
+  const trimmed = withoutQuery.replace(/\/+$/, '');
+  return trimmed || '/';
 }
 
-const navItems = [
-  { href: 'about.html', label: 'Profile' },
-  { href: 'work.html', label: 'Selected work' },
-  { href: 'approach.html', label: 'Quality approach' },
-  { href: 'services.html', label: 'QA services' }
-];
+export function currentFile(pathname = window.location.pathname) {
+  const clean = cleanPath(pathname);
+  return clean === '/' ? 'index.html' : clean.split('/').pop();
+}
 
-function activeFor(href) {
-  const file = currentPath.split('/').pop() || 'index.html';
-  if (href === 'work.html' && (file === 'work.html' || isCaseStudy)) return 'aria-current="page"';
+export function isCaseStudyPath(pathname = window.location.pathname) {
+  return /\/case-studies(?:\/|$)/.test(cleanPath(pathname));
+}
+
+export function getBasePath(pathname = window.location.pathname) {
+  return isCaseStudyPath(pathname) ? '../' : './';
+}
+
+export function resolveNavUrl(href, pathname = window.location.pathname) {
+  return `${getBasePath(pathname)}${String(href).replace(/^\/+/, '')}`;
+}
+
+export function resolveAssetUrl(assetPath, pathname = window.location.pathname) {
+  return `${getBasePath(pathname)}${String(assetPath).replace(/^\/+/, '')}`;
+}
+
+function activeFor(href, pathname = window.location.pathname) {
+  const file = currentFile(pathname);
+  const inCaseStudy = isCaseStudyPath(pathname);
+  if (href === 'work.html' && (file === 'work.html' || inCaseStudy)) return 'aria-current="page"';
+  if (inCaseStudy) return '';
   return file === href ? 'aria-current="page"' : '';
 }
 
 if (header) {
+  const pathname = window.location.pathname;
+  const base = getBasePath(pathname);
+  const homeCurrent = cleanPath(pathname) === '/' || currentFile(pathname) === 'index.html';
+  const navItems = [
+    { href: 'about.html', label: 'Profile' },
+    { href: 'work.html', label: 'Selected work' },
+    { href: 'approach.html', label: 'Quality approach' },
+    { href: 'services.html', label: 'QA services' }
+  ];
   header.innerHTML = `
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="site-header__inner wrap">
-      <a class="wordmark" href="${base}index.html" aria-label="${siteConfig.name}, home">
+      <a class="wordmark" href="${resolveNavUrl('index.html', pathname)}" aria-label="${siteConfig.name}, home" ${homeCurrent ? 'aria-current="page"' : ''}>
         <span class="wordmark__mark">IL<span>.</span></span>
         <span class="wordmark__name">${siteConfig.name}</span>
       </a>
@@ -37,16 +59,17 @@ if (header) {
         <span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"></span>
       </button>
       <nav class="primary-nav" id="primary-navigation" aria-label="Main navigation">
-        ${navItems.map(item => `<a href="${base}${item.href}" ${activeFor(item.href)}>${item.label}</a>`).join('')}
-        <a class="nav-contact" href="${base}contact.html">Get in touch <span aria-hidden="true">↗</span></a>
+        ${navItems.map(item => `<a href="${resolveNavUrl(item.href, pathname)}" ${activeFor(item.href, pathname)}>${item.label}</a>`).join('')}
+        <a class="nav-contact" href="${resolveNavUrl('contact.html', pathname)}" ${activeFor('contact.html', pathname)}>Get in touch <span aria-hidden="true">↗</span></a>
       </nav>
     </div>`;
 }
 
 if (footer) {
+  const pathname = window.location.pathname;
   const socials = [
-    siteConfig.linkedin ? `<a href="${siteConfig.linkedin}" target="_blank" rel="noreferrer">LinkedIn ↗</a>` : '',
-    siteConfig.github ? `<a href="${siteConfig.github}" target="_blank" rel="noreferrer">GitHub ↗</a>` : '',
+    siteConfig.linkedin ? `<a href="${siteConfig.linkedin}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>` : '',
+    siteConfig.github ? `<a href="${siteConfig.github}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>` : '',
     siteConfig.email ? `<a href="mailto:${siteConfig.email}">Email ↗</a>` : ''
   ].filter(Boolean).join('');
 
@@ -58,21 +81,21 @@ if (footer) {
       </div>
       <div class="footer-links">
         <p class="eyebrow">Explore</p>
-        <a href="${base}work.html">Selected work</a>
-        <a href="${base}approach.html">Quality approach</a>
-        <a href="${base}services.html">QA services</a>
-        <a href="${base}contact.html">Contact</a>
+        <a href="${resolveNavUrl('work.html', pathname)}">Selected work</a>
+        <a href="${resolveNavUrl('approach.html', pathname)}">Quality approach</a>
+        <a href="${resolveNavUrl('services.html', pathname)}">QA services</a>
+        <a href="${resolveNavUrl('contact.html', pathname)}">Contact</a>
       </div>
       <div class="footer-links">
         <p class="eyebrow">Elsewhere</p>
-        ${socials || '<span class="muted-note">Professional links can be added before publishing.</span>'}
-        ${siteConfig.resume ? `<a href="${resolveAssetUrl(siteConfig.resume)}" target="_blank" rel="noreferrer">Resume ↗</a>` : ''}
+        ${socials || '<span class="muted-note">Professional links are not configured.</span>'}
+        ${siteConfig.resume ? `<a href="${resolveAssetUrl(siteConfig.resume, pathname)}" target="_blank" rel="noopener noreferrer">Resume ↗</a>` : ''}
       </div>
     </div>
     <div class="footer-bottom wrap">
       <span>© <span data-year></span> ${siteConfig.name}</span>
       <span>${siteConfig.location}</span>
-      <a href="#">Back to top ↑</a>
+      <a href="${resolveNavUrl('index.html', pathname)}">Back to top ↑</a>
     </div>`;
 }
 
@@ -82,6 +105,15 @@ document.querySelectorAll('[data-role]').forEach(node => node.textContent = site
 
 const menuButton = document.querySelector('.menu-toggle');
 const navigation = document.querySelector('.primary-nav');
+const siteHeader = document.querySelector('[data-site-header]');
+
+function closeMenu(restoreFocus = false) {
+  if (!menuButton || !navigation) return;
+  menuButton.setAttribute('aria-expanded', 'false');
+  navigation.classList.remove('is-open');
+  if (restoreFocus) menuButton.focus();
+}
+
 if (menuButton && navigation) {
   menuButton.addEventListener('click', () => {
     const expanded = menuButton.getAttribute('aria-expanded') === 'true';
@@ -89,10 +121,16 @@ if (menuButton && navigation) {
     navigation.classList.toggle('is-open', !expanded);
   });
   navigation.addEventListener('click', event => {
-    if (event.target.closest('a')) {
-      menuButton.setAttribute('aria-expanded', 'false');
-      navigation.classList.remove('is-open');
-    }
+    if (event.target.closest('a')) closeMenu(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && navigation.classList.contains('is-open')) closeMenu(true);
+  });
+  document.addEventListener('click', event => {
+    if (navigation.classList.contains('is-open') && siteHeader && !siteHeader.contains(event.target)) closeMenu(false);
+  });
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 680) closeMenu(false);
   });
 }
 
