@@ -47,8 +47,14 @@ const server = createServer(async (req, res) => {
     });
     res.end(body);
   } catch {
-    res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end('<!doctype html><title>Not found</title><h1>404 — Page not found</h1><p><a href="/">Return home</a></p>');
+    try {
+      const notFoundBody = await readFile(join(root, '404.html'));
+      res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end(notFoundBody);
+    } catch {
+      res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end('<!doctype html><title>Not found</title><h1>404 — Page not found</h1><p><a href="/">Return home</a></p>');
+    }
   }
 });
 

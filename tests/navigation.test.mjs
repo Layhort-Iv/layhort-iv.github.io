@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pages = [
-  'index.html', 'about.html', 'work.html', 'approach.html', 'services.html', 'contact.html',
+  'index.html', 'about.html', 'work.html', 'approach.html', 'contact.html', '404.html',
   'case-studies/api-automation.html', 'case-studies/ui-regression.html',
   'case-studies/platform-quality.html', 'case-studies/quality-collaboration.html'
 ];
@@ -44,4 +44,17 @@ test('resume configured in the site exists', async () => {
   const match = config.match(/resume:\s*'([^']+)'/);
   assert.ok(match, 'resume path should be configured');
   await access(resolve(root, match[1]));
+});
+
+test('services page is removed and career pages contain no service-offering references', async () => {
+  await assert.rejects(() => access(resolve(root, 'services.html')));
+
+  const mainJs = await readFile(resolve(root, 'assets/js/main.js'), 'utf8');
+  assert.doesNotMatch(mainJs, /services\.html|QA services/i);
+
+  const careerPages = pages.filter(p => p !== '404.html');
+  for (const page of careerPages) {
+    const html = await readFile(resolve(root, page), 'utf8');
+    assert.doesNotMatch(html, /services\.html|part-time QA|project-based QA|QA services|freelance/i, `Unexpected service reference in ${page}`);
+  }
 });

@@ -4,8 +4,7 @@ Updated 8 December 2026 to align the portfolio website and downloadable resume w
 
 ## Audience
 
-- **Hiring teams:** professional profile, career progression, technical strengths and evidence-based case studies.
-- **Product teams:** part-time and project-based QA support focused on web applications, APIs, automation and practical quality improvement.
+- **Hiring teams, recruiters, and engineering leaders:** professional profile, career progression, technical strengths, testing approach, and evidence-based case studies for Senior QA Engineer, QA Automation Engineer, QA Automation Lead, and QA Engineering Supervisor opportunities.
 
 ## Run locally
 
@@ -19,7 +18,7 @@ Open <http://localhost:4173> and stop the server with `Ctrl+C`.
 
 ## Site map
 
-- `index.html` — introduction, evidence metrics and routes for hiring teams and product teams
+- `index.html` — professional introduction, evidence metrics and career navigation
 - `about.html` — professional profile, role progression, technical capabilities and education
 - `work.html` — filterable case-study index
 - `case-studies/api-automation.html` — 731 API scenarios across 300 endpoints, additional Senior-level items and endpoint onboarding improvement
@@ -27,8 +26,8 @@ Open <http://localhost:4173> and stop the server with `Ctrl+C`.
 - `case-studies/platform-quality.html` — platform-level QA for a low-code product
 - `case-studies/quality-collaboration.html` — developer test reviews, defect feedback and mentoring 7 manual QA engineers
 - `approach.html` — quality principles, risk assessment and release readiness
-- `services.html` — part-time and project-based QA support
 - `contact.html` — professional contact details and resume link
+- `404.html` — fallback page redirecting legacy URLs back to the career portfolio
 - `resume/` — latest finalized resume PDF
 - `sample-deliverables/` — reusable QA templates
 

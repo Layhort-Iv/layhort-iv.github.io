@@ -1,6 +1,6 @@
 # Sample QA Deliverables
 
-These are editable templates to support the portfolio's evidence section. They are templates, not records of completed client work. Populate them only with approved, anonymized information.
+These are editable templates to support the portfolio's evidence section. They are templates, not records of completed employer or production work. Populate them only with approved, anonymized information.
 
 Recommended first samples to complete:
 

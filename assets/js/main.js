@@ -19,6 +19,7 @@ export function isCaseStudyPath(pathname = window.location.pathname) {
 }
 
 export function getBasePath(pathname = window.location.pathname) {
+  if (document.documentElement?.dataset.rootPaths === 'true') return '/';
   return isCaseStudyPath(pathname) ? '../' : './';
 }
 
@@ -45,8 +46,8 @@ if (header) {
   const navItems = [
     { href: 'about.html', label: 'Profile' },
     { href: 'work.html', label: 'Selected work' },
-    { href: 'approach.html', label: 'Quality approach' },
-    { href: 'services.html', label: 'QA services' }
+    { href: 'approach.html', label: 'Approach' },
+    ...(siteConfig.resume ? [{ href: siteConfig.resume, label: 'Resume', isAsset: true }] : [])
   ];
   header.innerHTML = `
     <a class="skip-link" href="#main">Skip to content</a>
@@ -59,8 +60,10 @@ if (header) {
         <span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"></span>
       </button>
       <nav class="primary-nav" id="primary-navigation" aria-label="Main navigation">
-        ${navItems.map(item => `<a href="${resolveNavUrl(item.href, pathname)}" ${activeFor(item.href, pathname)}>${item.label}</a>`).join('')}
-        <a class="nav-contact" href="${resolveNavUrl('contact.html', pathname)}" ${activeFor('contact.html', pathname)}>Get in touch <span aria-hidden="true">↗</span></a>
+        ${navItems.map(item => item.isAsset
+          ? `<a href="${resolveAssetUrl(item.href, pathname)}" target="_blank" rel="noopener noreferrer">${item.label} <span aria-hidden="true">↗</span></a>`
+          : `<a href="${resolveNavUrl(item.href, pathname)}" ${activeFor(item.href, pathname)}>${item.label}</a>`).join('')}
+        <a class="nav-contact" href="${resolveNavUrl('contact.html', pathname)}" ${activeFor('contact.html', pathname)}>Contact me <span aria-hidden="true">↗</span></a>
       </nav>
     </div>`;
 }
@@ -81,9 +84,9 @@ if (footer) {
       </div>
       <div class="footer-links">
         <p class="eyebrow">Explore</p>
+        <a href="${resolveNavUrl('about.html', pathname)}">Profile</a>
         <a href="${resolveNavUrl('work.html', pathname)}">Selected work</a>
         <a href="${resolveNavUrl('approach.html', pathname)}">Quality approach</a>
-        <a href="${resolveNavUrl('services.html', pathname)}">QA services</a>
         <a href="${resolveNavUrl('contact.html', pathname)}">Contact</a>
       </div>
       <div class="footer-links">
