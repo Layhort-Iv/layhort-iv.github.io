@@ -1,7 +1,9 @@
 import { siteConfig } from './config.js';
 
-const header = document.querySelector('[data-site-header]');
-const footer = document.querySelector('[data-site-footer]');
+const hasDOM = typeof document !== 'undefined' && typeof window !== 'undefined';
+const header = hasDOM ? document.querySelector('[data-site-header]') : null;
+const footer = hasDOM ? document.querySelector('[data-site-footer]') : null;
+const currentPathname = hasDOM ? window.location.pathname : '/';
 
 function cleanPath(pathname) {
   const withoutQuery = String(pathname || '/').split(/[?#]/, 1)[0];
@@ -9,29 +11,32 @@ function cleanPath(pathname) {
   return trimmed || '/';
 }
 
-export function currentFile(pathname = window.location.pathname) {
+export function currentFile(pathname = currentPathname) {
   const clean = cleanPath(pathname);
-  return clean === '/' ? 'index.html' : clean.split('/').pop();
+  if (clean === '/') return 'index.html';
+  const segment = clean.split('/').pop();
+  if (!segment) return 'index.html';
+  return segment.endsWith('.html') ? segment : `${segment}.html`;
 }
 
-export function isCaseStudyPath(pathname = window.location.pathname) {
-  return /\/case-studies(?:\/|$)/.test(cleanPath(pathname));
+export function isCaseStudyPath(pathname = currentPathname) {
+  return /(?:^|\/)case-studies(?:\/|$)/.test(cleanPath(pathname));
 }
 
-export function getBasePath(pathname = window.location.pathname) {
-  if (document.documentElement?.dataset.rootPaths === 'true') return '/';
+export function getBasePath(pathname = currentPathname) {
+  if (hasDOM && document.documentElement?.dataset.rootPaths === 'true') return '/';
   return isCaseStudyPath(pathname) ? '../' : './';
 }
 
-export function resolveNavUrl(href, pathname = window.location.pathname) {
+export function resolveNavUrl(href, pathname = currentPathname) {
   return `${getBasePath(pathname)}${String(href).replace(/^\/+/, '')}`;
 }
 
-export function resolveAssetUrl(assetPath, pathname = window.location.pathname) {
+export function resolveAssetUrl(assetPath, pathname = currentPathname) {
   return `${getBasePath(pathname)}${String(assetPath).replace(/^\/+/, '')}`;
 }
 
-function activeFor(href, pathname = window.location.pathname) {
+export function activeFor(href, pathname = currentPathname) {
   const file = currentFile(pathname);
   const inCaseStudy = isCaseStudyPath(pathname);
   if (href === 'work.html' && (file === 'work.html' || inCaseStudy)) return 'aria-current="page"';
@@ -40,9 +45,7 @@ function activeFor(href, pathname = window.location.pathname) {
 }
 
 if (header) {
-  const pathname = window.location.pathname;
-  const base = getBasePath(pathname);
-  const homeCurrent = cleanPath(pathname) === '/' || currentFile(pathname) === 'index.html';
+  const pathname = currentPathname;
   const navItems = [
     { href: 'index.html', label: 'Home' },
     { href: 'work.html', label: 'Work' },
@@ -65,9 +68,7 @@ if (header) {
           if (item.isDownload) {
             return `<a href="${resolveAssetUrl(item.href, pathname)}" download="Iv_Layhort_Senior_QA_Engineer_Resume_Final.pdf" aria-label="Download resume (PDF)">${item.label} <span aria-hidden="true">↓</span></a>`;
           }
-          const isHome = item.href === 'index.html';
-          const current = isHome ? (homeCurrent ? 'aria-current="page"' : '') : activeFor(item.href, pathname);
-          return `<a href="${resolveNavUrl(item.href, pathname)}" ${current}>${item.label}</a>`;
+          return `<a href="${resolveNavUrl(item.href, pathname)}" ${activeFor(item.href, pathname)}>${item.label}</a>`;
         }).join('')}
         <a class="nav-contact" href="${resolveNavUrl('contact.html', pathname)}" ${activeFor('contact.html', pathname)}>Contact</a>
       </nav>
@@ -75,11 +76,12 @@ if (header) {
 }
 
 if (footer) {
-  const pathname = window.location.pathname;
+  const pathname = currentPathname;
+  const externalArrow = '<span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span>';
   const socials = [
-    siteConfig.linkedin ? `<a href="${siteConfig.linkedin}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>` : '',
-    siteConfig.github ? `<a href="${siteConfig.github}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>` : '',
-    siteConfig.email ? `<a href="mailto:${siteConfig.email}">Email ↗</a>` : ''
+    siteConfig.linkedin ? `<a href="${siteConfig.linkedin}" target="_blank" rel="noopener noreferrer">LinkedIn ${externalArrow}</a>` : '',
+    siteConfig.github ? `<a href="${siteConfig.github}" target="_blank" rel="noopener noreferrer">GitHub ${externalArrow}</a>` : '',
+    siteConfig.email ? `<a href="mailto:${siteConfig.email}">Email <span aria-hidden="true">↗</span></a>` : ''
   ].filter(Boolean).join('');
 
   footer.innerHTML = `
@@ -109,13 +111,15 @@ if (footer) {
     </div>`;
 }
 
-document.querySelectorAll('[data-year]').forEach(node => node.textContent = new Date().getFullYear());
-document.querySelectorAll('[data-name]').forEach(node => node.textContent = siteConfig.name);
-document.querySelectorAll('[data-role]').forEach(node => node.textContent = siteConfig.role);
+if (hasDOM) {
+  document.querySelectorAll('[data-year]').forEach(node => node.textContent = new Date().getFullYear());
+  document.querySelectorAll('[data-name]').forEach(node => node.textContent = siteConfig.name);
+  document.querySelectorAll('[data-role]').forEach(node => node.textContent = siteConfig.role);
+}
 
-const menuButton = document.querySelector('.menu-toggle');
-const navigation = document.querySelector('.primary-nav');
-const siteHeader = document.querySelector('[data-site-header]');
+const menuButton = hasDOM ? document.querySelector('.menu-toggle') : null;
+const navigation = hasDOM ? document.querySelector('.primary-nav') : null;
+const siteHeader = hasDOM ? document.querySelector('[data-site-header]') : null;
 
 function closeMenu(restoreFocus = false) {
   if (!menuButton || !navigation) return;
@@ -140,54 +144,56 @@ if (menuButton && navigation) {
     if (navigation.classList.contains('is-open') && siteHeader && !siteHeader.contains(event.target)) closeMenu(false);
   });
   window.addEventListener('resize', () => {
-    if (window.innerWidth > 680) closeMenu(false);
+    if (navigation.classList.contains('is-open') && window.innerWidth > 680) closeMenu(false);
   });
 }
 
-const emailLinks = document.querySelectorAll('[data-email-link]');
-emailLinks.forEach(link => {
-  if (siteConfig.email) {
-    link.href = `mailto:${siteConfig.email}`;
-    link.textContent = siteConfig.email;
-    link.hidden = false;
-  } else {
-    link.hidden = true;
-  }
-});
-
-const socialLinks = document.querySelectorAll('[data-social="linkedin"], [data-social="github"]');
-socialLinks.forEach(link => {
-  const key = link.dataset.social;
-  const value = siteConfig[key];
-  if (value) {
-    link.href = value;
-    link.hidden = false;
-  } else {
-    link.hidden = true;
-  }
-});
-
-const resumeLinks = document.querySelectorAll('[data-resume-link]');
-resumeLinks.forEach(link => {
-  if (siteConfig.resume) {
-    link.href = resolveAssetUrl(siteConfig.resume);
-    link.hidden = false;
-  } else {
-    link.hidden = true;
-  }
-});
-
-const copyButtons = document.querySelectorAll('[data-copy-email]');
-copyButtons.forEach(button => {
-  button.addEventListener('click', async () => {
-    if (!siteConfig.email || !navigator.clipboard) return;
-    try {
-      await navigator.clipboard.writeText(siteConfig.email);
-      const original = button.textContent;
-      button.textContent = 'Email copied';
-      window.setTimeout(() => button.textContent = original, 1800);
-    } catch {
-      button.textContent = 'Copy unavailable';
+if (hasDOM) {
+  const emailLinks = document.querySelectorAll('[data-email-link]');
+  emailLinks.forEach(link => {
+    if (siteConfig.email) {
+      link.href = `mailto:${siteConfig.email}`;
+      link.textContent = siteConfig.email;
+      link.hidden = false;
+    } else {
+      link.hidden = true;
     }
   });
-});
+
+  const socialLinks = document.querySelectorAll('[data-social="linkedin"], [data-social="github"]');
+  socialLinks.forEach(link => {
+    const key = link.dataset.social;
+    const value = siteConfig[key];
+    if (value) {
+      link.href = value;
+      link.hidden = false;
+    } else {
+      link.hidden = true;
+    }
+  });
+
+  const resumeLinks = document.querySelectorAll('[data-resume-link]');
+  resumeLinks.forEach(link => {
+    if (siteConfig.resume) {
+      link.href = resolveAssetUrl(siteConfig.resume);
+      link.hidden = false;
+    } else {
+      link.hidden = true;
+    }
+  });
+
+  const copyButtons = document.querySelectorAll('[data-copy-email]');
+  copyButtons.forEach(button => {
+    button.addEventListener('click', async () => {
+      if (!siteConfig.email || !navigator.clipboard) return;
+      try {
+        await navigator.clipboard.writeText(siteConfig.email);
+        const original = button.textContent;
+        button.textContent = 'Email copied';
+        window.setTimeout(() => button.textContent = original, 1800);
+      } catch {
+        button.textContent = 'Copy unavailable';
+      }
+    });
+  });
+}
