@@ -58,8 +58,8 @@ img, svg { max-width: 100%; }
 .wordmark__mark { font-family: var(--display); font-size: 25px; font-weight: 800; letter-spacing: -.11em; }
 .wordmark__mark span { color: var(--rust); }
 .wordmark__name { padding-left: 12px; border-left: 1px solid var(--line); font-size: 13px; font-weight: 600; letter-spacing: .015em; }
-.primary-nav { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 34px); }
-.primary-nav a { color: var(--ink-soft); font-size: 12px; font-weight: 600; letter-spacing: .015em; transition: color .2s ease; }
+.primary-nav { display: flex; align-items: center; gap: clamp(14px, 2vw, 28px); }
+.primary-nav a { color: var(--ink-soft); font-size: 12px; font-weight: 600; letter-spacing: .015em; white-space: nowrap; transition: color .2s ease; }
 .primary-nav a:hover, .primary-nav a[aria-current="page"] { color: var(--rust-dark); }
 .primary-nav .nav-contact { padding: 10px 14px; border: 1px solid var(--ink); color: var(--ink); }
 .primary-nav .nav-contact:hover { background: var(--ink); color: var(--paper); }

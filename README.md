@@ -18,15 +18,15 @@ Open <http://localhost:4173> and stop the server with `Ctrl+C`.
 
 ## Site map
 
-- `index.html` — professional introduction, evidence metrics and career navigation
-- `about.html` — professional profile, role progression, technical capabilities and education
-- `work.html` — filterable case-study index
+- `index.html` — career introduction, key achievements, selected work, approach summary, experience, and contact/resume routes
+- `work.html` — filterable index of the four professional case studies and link to the Quality Engineering Framework
 - `case-studies/api-automation.html` — 731 API scenarios across 300 endpoints, additional Senior-level items and endpoint onboarding improvement
 - `case-studies/ui-regression.html` — 234-scenario suite, 14h to at most 2h parallel execution and MagicPod migration
 - `case-studies/platform-quality.html` — platform-level QA for a low-code product
 - `case-studies/quality-collaboration.html` — developer test reviews, defect feedback and mentoring 7 manual QA engineers
-- `approach.html` — quality principles, risk assessment and release readiness
-- `contact.html` — professional contact details and resume link
+- `approach.html` — lifecycle quality engineering practices, risk assessment, defect communication, and release readiness
+- `about.html` — professional summary, career history, capabilities, automation experience, leadership/mentoring, tools, education, and languages
+- `contact.html` — professional contact details, LinkedIn, GitHub, and resume download
 - `404.html` — fallback page redirecting legacy URLs back to the career portfolio
 - `resume/` — latest finalized resume PDF
 - `sample-deliverables/` — reusable QA templates

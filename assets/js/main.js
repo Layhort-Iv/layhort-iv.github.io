@@ -44,15 +44,16 @@ if (header) {
   const base = getBasePath(pathname);
   const homeCurrent = cleanPath(pathname) === '/' || currentFile(pathname) === 'index.html';
   const navItems = [
+    { href: 'index.html', label: 'Home' },
+    { href: 'work.html', label: 'Work' },
+    { href: 'approach.html', label: 'Quality Approach' },
     { href: 'about.html', label: 'Profile' },
-    { href: 'work.html', label: 'Selected work' },
-    { href: 'approach.html', label: 'Approach' },
-    ...(siteConfig.resume ? [{ href: siteConfig.resume, label: 'Resume', isAsset: true }] : [])
+    ...(siteConfig.resume ? [{ href: siteConfig.resume, label: 'Resume', isDownload: true }] : [])
   ];
   header.innerHTML = `
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="site-header__inner wrap">
-      <a class="wordmark" href="${resolveNavUrl('index.html', pathname)}" aria-label="${siteConfig.name}, home" ${homeCurrent ? 'aria-current="page"' : ''}>
+      <a class="wordmark" href="${resolveNavUrl('index.html', pathname)}" aria-label="${siteConfig.name} — ${siteConfig.role}">
         <span class="wordmark__mark">IL<span>.</span></span>
         <span class="wordmark__name">${siteConfig.name}</span>
       </a>
@@ -60,10 +61,15 @@ if (header) {
         <span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"></span>
       </button>
       <nav class="primary-nav" id="primary-navigation" aria-label="Main navigation">
-        ${navItems.map(item => item.isAsset
-          ? `<a href="${resolveAssetUrl(item.href, pathname)}" target="_blank" rel="noopener noreferrer">${item.label} <span aria-hidden="true">↗</span></a>`
-          : `<a href="${resolveNavUrl(item.href, pathname)}" ${activeFor(item.href, pathname)}>${item.label}</a>`).join('')}
-        <a class="nav-contact" href="${resolveNavUrl('contact.html', pathname)}" ${activeFor('contact.html', pathname)}>Contact me <span aria-hidden="true">↗</span></a>
+        ${navItems.map(item => {
+          if (item.isDownload) {
+            return `<a href="${resolveAssetUrl(item.href, pathname)}" download="Iv_Layhort_Senior_QA_Engineer_Resume_Final.pdf" aria-label="Download resume (PDF)">${item.label} <span aria-hidden="true">↓</span></a>`;
+          }
+          const isHome = item.href === 'index.html';
+          const current = isHome ? (homeCurrent ? 'aria-current="page"' : '') : activeFor(item.href, pathname);
+          return `<a href="${resolveNavUrl(item.href, pathname)}" ${current}>${item.label}</a>`;
+        }).join('')}
+        <a class="nav-contact" href="${resolveNavUrl('contact.html', pathname)}" ${activeFor('contact.html', pathname)}>Contact</a>
       </nav>
     </div>`;
 }
@@ -84,21 +90,22 @@ if (footer) {
       </div>
       <div class="footer-links">
         <p class="eyebrow">Explore</p>
+        <a href="${resolveNavUrl('index.html', pathname)}">Home</a>
+        <a href="${resolveNavUrl('work.html', pathname)}">Work</a>
+        <a href="${resolveNavUrl('approach.html', pathname)}">Quality Approach</a>
         <a href="${resolveNavUrl('about.html', pathname)}">Profile</a>
-        <a href="${resolveNavUrl('work.html', pathname)}">Selected work</a>
-        <a href="${resolveNavUrl('approach.html', pathname)}">Quality approach</a>
         <a href="${resolveNavUrl('contact.html', pathname)}">Contact</a>
       </div>
       <div class="footer-links">
         <p class="eyebrow">Elsewhere</p>
         ${socials || '<span class="muted-note">Professional links are not configured.</span>'}
-        ${siteConfig.resume ? `<a href="${resolveAssetUrl(siteConfig.resume, pathname)}" target="_blank" rel="noopener noreferrer">Resume ↗</a>` : ''}
+        ${siteConfig.resume ? `<a href="${resolveAssetUrl(siteConfig.resume, pathname)}" download="Iv_Layhort_Senior_QA_Engineer_Resume_Final.pdf" aria-label="Download resume (PDF)">Resume (PDF) ↓</a>` : ''}
       </div>
     </div>
     <div class="footer-bottom wrap">
       <span>© <span data-year></span> ${siteConfig.name}</span>
       <span>${siteConfig.location}</span>
-      <a href="${resolveNavUrl('index.html', pathname)}">Back to top ↑</a>
+      <a href="#main">Back to top ↑</a>
     </div>`;
 }
 

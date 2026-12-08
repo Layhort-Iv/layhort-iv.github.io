@@ -17,32 +17,36 @@
   <header class="site-header" data-site-header></header>
   <main id="main">
     <section class="page-intro"><div class="wrap page-intro__grid">
-      <div><p class="eyebrow">Quality approach / 03</p><h1>Manage risk.<br>Make quality visible.</h1><p class="lead">A practical approach to quality ownership: understand the product, focus testing where failure matters, and communicate decisions with evidence.</p></div>
+      <div><p class="eyebrow">Quality Approach / 03</p><h1>Manage risk.<br>Make quality visible.</h1><p class="lead">How I approach software quality across the delivery lifecycle — clarifying expectations early, prioritizing by risk, choosing the right verification method, and giving teams clear evidence for release decisions.</p></div>
       <aside class="intro-aside">QUALITY IS SHARED<br>TESTING PROVIDES EVIDENCE<br>DECISIONS NEED CONTEXT</aside>
     </div></section>
     <section class="section"><div class="wrap">
-      <div class="section-heading"><div><p class="eyebrow">01 / Operating principles</p><h2>How I think about quality.</h2></div><p>Quality is not something that can be added at the end by running a test suite. It is shaped by requirements, design choices, implementation, verification and how the team responds to evidence.</p></div>
+      <div class="section-heading"><div><p class="eyebrow">01 / Quality engineering lifecycle</p><h2>Ten practices from requirements to release.</h2></div><p>Quality is shaped by requirements, design choices, implementation, verification, and how the team responds to evidence — not by running checks at the end.</p></div>
       <div class="principle-list">
-        <article class="principle"><span class="principle__number">01</span><h3>Start with the user and the business</h3><p>Understand who uses the feature, what outcome they expect and what harm a failure could cause. This creates context for test priorities.</p></article>
-        <article class="principle"><span class="principle__number">02</span><h3>Prioritize by risk</h3><p>Spend more verification effort on high-impact workflows, sensitive data, financial or permission-related behavior, and areas changed by the release.</p></article>
-        <article class="principle"><span class="principle__number">03</span><h3>Use the right test method</h3><p>Automation is valuable for repeatable checks. Exploratory testing helps investigate uncertain behavior. Neither replaces a clear understanding of expected behavior.</p></article>
-        <article class="principle"><span class="principle__number">04</span><h3>Make defects actionable</h3><p>Describe what happened, what should have happened, how to reproduce it, who is affected and why it matters. Separate severity from urgency.</p></article>
-        <article class="principle"><span class="principle__number">05</span><h3>Communicate release risk</h3><p>Summarize what was tested, what failed, what remains unknown, what mitigations exist and what decision is recommended.</p></article>
-        <article class="principle"><span class="principle__number">06</span><h3>Improve the system, not just the test count</h3><p>Look for recurring defect patterns, fragile test data, unclear requirements, slow feedback and gaps in team collaboration.</p></article>
+        <article class="principle"><span class="principle__number">01</span><h3>Requirements analysis and clarification</h3><p>Review specifications and acceptance criteria before implementation or test execution begins. Clarify ambiguous behavior, permission rules, and edge cases early so defects are prevented rather than discovered late.</p></article>
+        <article class="principle"><span class="principle__number">02</span><h3>Risk assessment and prioritization</h3><p>Focus testing effort where failure hurts users or business operations most — sensitive data, authentication and role permissions, shared platform capabilities, and workflows touched by the current change.</p></article>
+        <article class="principle"><span class="principle__number">03</span><h3>Test strategy and planning</h3><p>Scale test scope, environments, data setup, and exit criteria to the size and risk of the change. A targeted bug fix requires focused regression; a shared platform change requires broader integration and fallback planning.</p></article>
+        <article class="principle"><span class="principle__number">04</span><h3>Test design and coverage</h3><p>Design positive, negative, boundary, and error-handling viewpoints grounded in real user flows. Review developer unit tests and integration viewpoints against specifications, adding independent QA scenarios where coverage gaps remain.</p></article>
+        <article class="principle"><span class="principle__number">05</span><h3>Automation strategy</h3><p>Automate stable, high-value, repeatable checks — such as REST API contracts, role permissions, and core UI regression — using modular, data-driven structures rather than chasing 100% automation at the expense of maintainability.</p></article>
+        <article class="principle"><span class="principle__number">06</span><h3>API, UI, integration, and non-functional testing</h3><p>Balance API request/response validation, UI cross-browser regression, integration checks, exploratory testing for uncertain behavior, and k6 load, spike, or stress testing when performance risk applies.</p></article>
+        <article class="principle"><span class="principle__number">07</span><h3>CI/CD quality integration</h3><p>Run automated regression suites through CI pipelines (such as Jenkins), inspect structured execution reports (ReportPortal and CSV logs), and review automation changes via GitHub pull requests so feedback stays fast and trustworthy.</p></article>
+        <article class="principle"><span class="principle__number">08</span><h3>Defect investigation and management</h3><p>Investigate failures thoroughly to separate product defects from test-data, script, or environment issues. Write actionable reports with reproduction steps, expected vs. actual behavior, evidence, and clear separation of severity and urgency.</p></article>
+        <article class="principle"><span class="principle__number">09</span><h3>Release readiness assessment</h3><p>Summarize verified scope, open defects, workarounds, and residual risk so engineering and product leads can make an informed release, conditional release, or hold decision.</p></article>
+        <article class="principle"><span class="principle__number">10</span><h3>Continuous quality improvement</h3><p>Look beyond test counts to eliminate recurring friction — reducing scenario onboarding time with reusable components, cutting regression runtime with parallel execution, and lifting team capability through reviews and knowledge sharing.</p></article>
       </div>
     </div></section>
 
     <section class="section section--line"><div class="wrap">
-      <div class="section-heading"><div><p class="eyebrow">02 / A repeatable workflow</p><h2>From a change request to a quality view.</h2></div><p>The workflow can be scaled to the size and risk of the change. A small fix may need a short targeted check; a high-risk workflow needs broader planning and stronger evidence.</p></div>
+      <div class="section-heading"><div><p class="eyebrow">02 / Repeatable workflow</p><h2>From a change request to a quality view.</h2></div><p>Each change moves through four decision checkpoints scaled to product impact and uncertainty.</p></div>
       <div class="process-line">
         <div class="process-step"><span>01 / DISCOVER</span><h3>Understand the change</h3><p>Review requirements, acceptance criteria, dependencies and affected users.</p></div>
         <div class="process-step"><span>02 / ASSESS</span><h3>Identify the risk</h3><p>Consider impact, likelihood, exposure, reversibility and existing controls.</p></div>
-        <div class="process-step"><span>03 / VERIFY</span><h3>Collect evidence</h3><p>Choose manual, exploratory, API, UI, integration or regression checks.</p></div>
+        <div class="process-step"><span>03 / VERIFY</span><h3>Collect evidence</h3><p>Combine manual, exploratory, API, UI, integration, performance or regression checks.</p></div>
         <div class="process-step"><span>04 / DECIDE</span><h3>Communicate readiness</h3><p>Explain test results, open risks, mitigations and the release recommendation.</p></div>
       </div>
     </div></section>
 
-    <section class="section"><div class="wrap content-grid">
+    <section class="section section--line"><div class="wrap content-grid">
       <aside class="content-aside"><div class="content-aside__inner"><p class="eyebrow">03 / Quality evidence</p><a href="#risk">Risk assessment</a><a href="#defects">Defect communication</a><a href="#release">Release readiness</a></div></aside>
       <div class="content-main">
         <section id="risk"><p class="eyebrow">01 / Risk assessment</p><h2>Prioritize what could hurt the product or its users.</h2><p>A simple starting point is to assess each risk by impact and likelihood. The rating should be supported by context, not treated as a precise mathematical truth.</p>

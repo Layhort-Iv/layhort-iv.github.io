@@ -58,3 +58,68 @@ test('services page is removed and career pages contain no service-offering refe
     assert.doesNotMatch(html, /services\.html|part-time QA|project-based QA|QA services|freelance/i, `Unexpected service reference in ${page}`);
   }
 });
+
+test('main navigation follows approved 6-item order and includes downloadable resume', async () => {
+  const mainJs = await readFile(resolve(root, 'assets/js/main.js'), 'utf8');
+  const order = ['Home', 'Work', 'Quality Approach', 'Profile', 'Resume', 'Contact'];
+  let lastIndex = -1;
+  for (const label of order) {
+    const idx = mainJs.indexOf(label);
+    assert.ok(idx > lastIndex, `Expected "${label}" in main navigation in order`);
+    lastIndex = idx;
+  }
+  assert.match(mainJs, /download="Iv_Layhort_Senior_QA_Engineer_Resume_Final\.pdf"/);
+});
+
+test('work page shows exactly four case studies and separates Quality Engineering Framework', async () => {
+  const html = await readFile(resolve(root, 'work.html'), 'utf8');
+  const cardMatches = html.match(/class="project-card"/g) || [];
+  assert.equal(cardMatches.length, 4);
+  assert.doesNotMatch(html, /05 \/ Quality practice/);
+  assert.match(html, /Quality Engineering Framework/);
+  assert.match(html, /href="approach\.html"/);
+});
+
+test('approach page covers all 10 lifecycle quality areas', async () => {
+  const html = await readFile(resolve(root, 'approach.html'), 'utf8');
+  const topics = [
+    'Requirements analysis and clarification',
+    'Risk assessment and prioritization',
+    'Test strategy and planning',
+    'Test design and coverage',
+    'Automation strategy',
+    'API, UI, integration, and non-functional testing',
+    'CI/CD quality integration',
+    'Defect investigation and management',
+    'Release readiness assessment',
+    'Continuous quality improvement'
+  ];
+  for (const topic of topics) {
+    assert.ok(html.includes(topic), `Missing topic in approach.html: ${topic}`);
+  }
+});
+
+test('about page covers all 8 professional profile sections', async () => {
+  const html = await readFile(resolve(root, 'about.html'), 'utf8');
+  const sections = ['id="summary"', 'id="experience"', 'id="capabilities"', 'id="automation"', 'id="leadership"', 'id="tools"', 'id="education"', 'id="languages"'];
+  for (const id of sections) {
+    assert.ok(html.includes(id), `Missing section in about.html: ${id}`);
+  }
+});
+
+test('all local HTML href and src targets resolve to existing files', async () => {
+  for (const page of pages) {
+    const html = await readFile(resolve(root, page), 'utf8');
+    const dir = dirname(resolve(root, page));
+    const matches = [...html.matchAll(/(?:href|src)="([^"]+)"/g)].map(m => m[1]);
+    for (const target of matches) {
+      if (/^(https?:|mailto:|#)/.test(target)) continue;
+      const cleanTarget = target.split('#')[0].split('?')[0];
+      if (!cleanTarget) continue;
+      const resolved = cleanTarget.startsWith('/')
+        ? resolve(root, cleanTarget.slice(1))
+        : resolve(dir, cleanTarget);
+      await access(resolved);
+    }
+  }
+});
