@@ -3,6 +3,14 @@ import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  activeFor,
+  currentFile,
+  getBasePath,
+  isCaseStudyPath,
+  resolveAssetUrl,
+  resolveNavUrl
+} from '../assets/js/main.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pages = [
@@ -122,4 +130,80 @@ test('all local HTML href and src targets resolve to existing files', async () =
       await access(resolved);
     }
   }
+});
+
+test('navigation URL helpers normalize clean URLs, trailing slashes, and case-study base paths', () => {
+  const cases = [
+    ['/', 'index.html'],
+    ['/index.html', 'index.html'],
+    ['/work', 'work.html'],
+    ['/work/', 'work.html'],
+    ['/approach', 'approach.html'],
+    ['/about/', 'about.html'],
+    ['/contact', 'contact.html'],
+    ['/case-studies/api-automation', 'api-automation.html'],
+    ['/case-studies/api-automation/', 'api-automation.html'],
+    ['/case-studies/platform-quality.html', 'platform-quality.html']
+  ];
+  for (const [pathname, expected] of cases) {
+    assert.equal(currentFile(pathname), expected, `Expected ${pathname} -> ${expected}`);
+  }
+
+  assert.equal(isCaseStudyPath('/'), false);
+  assert.equal(isCaseStudyPath('/work/'), false);
+  assert.equal(isCaseStudyPath('/case-studies-archive/item'), false);
+  assert.equal(isCaseStudyPath('/case-studies/api-automation'), true);
+  assert.equal(isCaseStudyPath('/case-studies/api-automation/'), true);
+
+  assert.equal(getBasePath('/'), './');
+  assert.equal(getBasePath('/case-studies/api-automation.html'), '../');
+  assert.equal(resolveNavUrl('work.html', '/case-studies/api-automation'), '../work.html');
+  assert.equal(resolveAssetUrl('resume/file.pdf', '/case-studies/api-automation.html'), '../resume/file.pdf');
+
+  assert.equal(activeFor('index.html', '/'), 'aria-current="page"');
+  assert.equal(activeFor('work.html', '/work/'), 'aria-current="page"');
+  assert.equal(activeFor('work.html', '/case-studies/ui-regression'), 'aria-current="page"');
+  assert.equal(activeFor('approach.html', '/approach'), 'aria-current="page"');
+  assert.equal(activeFor('about.html', '/about/'), 'aria-current="page"');
+  assert.equal(activeFor('contact.html', '/contact'), 'aria-current="page"');
+  assert.equal(activeFor('contact.html', '/case-studies/ui-regression'), '');
+});
+
+test('pages meet core HTML, semantic landmark, link-safety, and accessibility requirements', async () => {
+  for (const page of pages) {
+    const html = await readFile(resolve(root, page), 'utf8');
+    assert.match(html, /^<!doctype html>/i, `${page} missing doctype`);
+    assert.match(html, /<html lang="en"/, `${page} missing lang="en"`);
+    assert.match(html, /<meta name="viewport"/, `${page} missing viewport meta`);
+    assert.match(html, /<meta name="description" content="[^"]+"/, `${page} missing meta description`);
+    assert.match(html, /<title>[^<]+<\/title>/, `${page} missing title`);
+    assert.match(html, /<header class="site-header" data-site-header><\/header>/, `${page} missing header mount`);
+    assert.match(html, /<main id="main">/, `${page} missing main landmark`);
+    assert.match(html, /<footer class="site-footer" data-site-footer><\/footer>/, `${page} missing footer mount`);
+
+    const h1Count = (html.match(/<h1[\s>]/g) || []).length;
+    assert.equal(h1Count, 1, `${page} should have exactly one <h1>`);
+
+    for (const navTag of html.match(/<nav\b[^>]*>/g) || []) {
+      assert.match(navTag, /aria-label="[^"]+"/, `${page} has <nav> without aria-label`);
+    }
+
+    for (const blankLink of html.match(/<a\b[^>]*target="_blank"[^>]*>/g) || []) {
+      assert.match(blankLink, /rel="[^"]*noopener[^"]*noreferrer[^"]*"/, `${page} target=_blank missing noopener noreferrer`);
+    }
+  }
+
+  const mainJs = await readFile(resolve(root, 'assets/js/main.js'), 'utf8');
+  assert.match(mainJs, /Escape/);
+  assert.match(mainJs, /aria-expanded/);
+  assert.match(mainJs, /aria-label="Download resume \(PDF\)"/);
+
+  const css = await readFile(resolve(root, 'assets/css/styles.css'), 'utf8');
+  assert.match(css, /:focus-visible/);
+  assert.match(css, /\.sr-only/);
+  assert.match(css, /\.skip-link/);
+  assert.match(css, /prefers-reduced-motion/);
+  assert.match(css, /@media \(max-width: 1120px\)/);
+  assert.match(css, /@media \(max-width: 850px\)/);
+  assert.match(css, /@media \(max-width: 680px\)/);
 });
